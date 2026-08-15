@@ -1,0 +1,12 @@
+{
+  "host": "https://raw.githubusercontent.com/zehaanKhan18/zk-final-app/main",
+  "applicationId": "com.zk.ai",
+  "launcherName": "zk ai",
+  "name": "zk ai",
+  "shortName": "zk ai",
+  "iconPath": "assets/icon.png",
+  "display": "standalone",
+  "themeColor": "#0b1220",
+  "backgroundColor": "#0b1220",
+  "enableNotifications": false
+}

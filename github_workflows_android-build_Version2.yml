@@ -1,0 +1,79 @@
+name: Build APK (debug)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      RAW_MANIFEST_URL: https://raw.githubusercontent.com/${{ github.repository }}/main/public/manifest.json
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install web deps
+        run: npm ci
+
+      - name: Build web app (static export)
+        run: |
+          npm run build || true
+          npm run export || true
+
+      - name: Install bubblewrap
+        run: npm install -g @bubblewrap/cli
+
+      - name: Show manifest URL
+        run: |
+          echo "Manifest URL: $RAW_MANIFEST_URL"
+          curl -I $RAW_MANIFEST_URL || true
+
+      - name: Bubblewrap init & build (generate android project)
+        run: |
+          bubblewrap init --manifest=$RAW_MANIFEST_URL --skipPwaValidation --output android-project --overwrite || true
+          cd android-project || exit 1
+          chmod +x gradlew || true
+          cd ..
+
+      - name: Setup Java (OpenJDK 17)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Android SDK components
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget unzip
+          wget https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip -O cmdline-tools.zip
+          unzip cmdline-tools.zip -d $HOME/cmdline-tools
+          mkdir -p $HOME/Android/Sdk/cmdline-tools/latest
+          mv $HOME/cmdline-tools/cmdline-tools/* $HOME/Android/Sdk/cmdline-tools/latest/
+          export ANDROID_HOME=$HOME/Android/Sdk
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH
+          yes | sdkmanager --sdk_root=$ANDROID_HOME --licenses || true
+          sdkmanager --sdk_root=$ANDROID_HOME "platform-tools" "platforms;android-33" "build-tools;33.0.2" || true
+        shell: bash
+
+      - name: Build debug APK
+        run: |
+          cd android-project || exit 1
+          export ANDROID_HOME=$HOME/Android/Sdk
+          export PATH=$ANDROID_HOME/platform-tools:$PATH
+          chmod +x gradlew || true
+          ./gradlew assembleDebug --no-daemon || true
+        shell: bash
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zk-ai-apk
+          path: android-project/app/build/outputs/apk/debug/app-debug.apk

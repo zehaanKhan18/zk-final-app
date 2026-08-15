@@ -1,0 +1,20 @@
+{
+  "name": "zk ai",
+  "short_name": "zk ai",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;utf8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20512%20512'%3E%3Crect%20width='512'%20height='512'%20fill='%230b1220'/%3E%3Ctext%20x='50%25'%20y='50%25'%20font-size='200'%20fill='%2310b981'%20text-anchor='middle'%20dominant-baseline='central'%3Ezk%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml;utf8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20512%20512'%3E%3Crect%20width='512'%20height='512'%20fill='%230b1220'/%3E%3Ctext%20x='50%25'%20y='50%25'%20font-size='200'%20fill='%2310b981'%20text-anchor='middle'%20dominant-baseline='central'%3Ezk%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
